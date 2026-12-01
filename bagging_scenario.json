@@ -1,0 +1,18 @@
+{
+  "_note": "胶卷实例：甲=c0-e0, 乙=c0-e1, 丙=c1-e0。袋 p/q 为同构图 c0 的开片（只辨到甲或乙），袋 r 为 c1-e0 的印痕片（确定为丙）。三条演示共用同一批 B1；清册/外借随各场景切换。",
+  "issue": {"0": [0, 1], "1": [0]},
+  "order": {"c0e0": 1, "c0e1": 1, "c1e0": 1},
+  "seq": ["p", "q", "r"],
+  "batches": [
+    {
+      "id": "B1",
+      "bags": [
+        {"id": "p", "pieces": [{"kind": "open", "comp": 0, "rot": 2, "scale": 1, "bits": 6}]},
+        {"id": "q", "pieces": [{"kind": "open", "comp": 0, "rot": 3, "scale": 1, "bits": 6}]},
+        {"id": "r", "pieces": [{"kind": "mark", "comp": 1, "edition": 0, "rot": 0, "scale": 1, "bits": 8}]}
+      ],
+      "sheet": "S1",
+      "confirmed": {"S1": {"valid": true, "counts": {"c0e0": 1, "c0e1": 1, "c1e0": 1}}}
+    }
+  ]
+}

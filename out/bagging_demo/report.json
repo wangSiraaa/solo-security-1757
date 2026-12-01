@@ -1,0 +1,192 @@
+{
+  "cases": [
+    {
+      "bag_evidence": {
+        "p": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "q": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "r": [
+          "c1_e0"
+        ]
+      },
+      "batch_status": "ok",
+      "feasible": true,
+      "groups": [],
+      "mode": "guarantee",
+      "n_packings": 2,
+      "picked": [
+        "p",
+        "q",
+        "r"
+      ],
+      "reason": "every admissible packing completes exactly to the order",
+      "receipt": {
+        "bag_numbers": [
+          "p",
+          "q",
+          "r"
+        ],
+        "contiguous": true,
+        "first": 0,
+        "last": 2,
+        "n_picked": 3,
+        "positions": [
+          0,
+          1,
+          2
+        ],
+        "run_len": 3
+      },
+      "title": "1) 清册齐：馆方可承诺 p,q,r"
+    },
+    {
+      "bag_evidence": {
+        "p": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "q": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "r": [
+          "c1_e0"
+        ]
+      },
+      "batch_status": "ok",
+      "feasible": false,
+      "groups": [
+        {
+          "equal_size_group": [
+            "p",
+            "q",
+            "r"
+          ],
+          "missing_edition": "c0_e1",
+          "realized": {
+            "c0_e0": 2,
+            "c1_e0": 1
+          },
+          "size": 3,
+          "witness_packing": {
+            "p": "c0_e0",
+            "q": "c0_e0",
+            "r": "c1_e0"
+          }
+        }
+      ],
+      "mode": "counterexample",
+      "n_packings": 4,
+      "picked": [],
+      "reason": "no bag set of size 3 completes every packing; the group ['p', 'q', 'r'] can be packed so (0, 1) is missing",
+      "receipt": null,
+      "title": "2) 清册未到：p=q=甲 可能，无解签收"
+    },
+    {
+      "bag_evidence": {
+        "p": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "q": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "r": [
+          "c1_e0"
+        ]
+      },
+      "batch_status": "ok",
+      "feasible": false,
+      "groups": [
+        {
+          "sellable_bags": 2,
+          "shortage": 1,
+          "total_need": 3
+        },
+        {
+          "per_edition": [
+            {
+              "can_serve": 0,
+              "edition": "c1_e0",
+              "need": 1,
+              "shortage": 1
+            }
+          ]
+        }
+      ],
+      "mode": "shortage",
+      "n_packings": 2,
+      "picked": [],
+      "reason": "stock shortage: available bags cannot cover the order",
+      "receipt": null,
+      "title": "3) 清册齐但 r 在外借：第三册(丙)占不到"
+    },
+    {
+      "bag_evidence": {
+        "b1": [
+          "c0_e0"
+        ],
+        "b2": [
+          "c0_e0"
+        ],
+        "b3": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "b4": [
+          "c0_e0",
+          "c0_e1"
+        ],
+        "b5": [
+          "c1_e0"
+        ],
+        "b6": [
+          "c0_e0"
+        ]
+      },
+      "batch_status": "ok",
+      "feasible": true,
+      "groups": [],
+      "mode": "guarantee",
+      "n_packings": 2,
+      "picked": [
+        "b1",
+        "b2",
+        "b5"
+      ],
+      "reason": "every admissible packing completes exactly to the order",
+      "receipt": {
+        "bag_numbers": [
+          "b1",
+          "b2",
+          "b5"
+        ],
+        "contiguous": false,
+        "first": 0,
+        "last": 4,
+        "n_picked": 3,
+        "positions": [
+          0,
+          1,
+          4
+        ],
+        "run_len": 5
+      },
+      "title": "4) 另一订约：同版多册(c0e0×2)+出借账(b6借出)"
+    },
+    {
+      "batch_status": "incompatible",
+      "feasible": false,
+      "mode": "return_batch",
+      "reason": "batch B1 is incompatible with confirmed evidence: return it to the publisher; no order depending on it may be signed out (bag r evidence admits [(0, 0)], none on the confirmed sheet [(1, 0)])",
+      "title": "5) 物证与已确认清册完全不容：交回印社，不签任何单"
+    }
+  ],
+  "signature_valid": true
+}

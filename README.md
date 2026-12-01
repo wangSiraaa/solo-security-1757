@@ -1,12 +1,13 @@
 # PlateDoc — 画册来源凭单的发行制样与证据复核
 
 A self-contained, dependency-free toolkit for a fictional teaching-plate studio
-(教学纹样发行社). It provides **two local entry points** matching the brief:
+(教学纹样发行社). It provides **three local entry points**:
 
 | Entry point | Role | File |
 |---|---|---|
 | **发行制样** (issuance / sample production) | publisher issues signed editions and prints plates | `issued.py` |
 | **证据复核** (evidence review) | commissioned inspector attributes loose pieces / reprints | `verify.py` |
+| **封运装袋** (sealed-shipment bagging) | clerk promises named bags to a subscriber under every admissible packing | `bagging.py` |
 
 An additional helper, `framer.py`, plays the **装帧师** (framer) who cuts pieces
 with an ordinary image tool and assembles a *swap sheet* (换页清单).
@@ -33,8 +34,12 @@ python3 verify.py --issuance out/issuance \
 # full end-to-end demo (issuance → framer → review → adversarial → reissue)
 python3 run_scenario.py
 
-# self-checking test suite
+# sealed-shipment bagging demo (real crops → batch packings → guarantee)
+python3 run_bagging.py
+
+# self-checking test suites
 python3 test_platedoc.py
+python3 test_packaging.py
 ```
 
 ## What the publisher publishes
@@ -120,6 +125,52 @@ The verifier's verdicts are:
 * `ambiguous_multiple_editions` — marks from two editions in one piece; request
   a clean sample.
 
+## Sealed-shipment bagging & the subscriber guarantee (封运装袋)
+
+`bagging.py` (logic in `platedoc/packaging.py`, sample-cutting in
+`platedoc/samples.py`) answers the brief's question *"封运单能替两袋未定版的
+展品证明什么"* on **real plate crops**, not synthetic descriptors.
+
+**Model.** A *volume* is one edition `(comp, edition)`. A *bag* seals exactly
+one volume and may submit several pieces; its possible-edition set is the
+**intersection** over its pieces (`沿用库里的裁片检验，交集留下每袋尚可成立的
+版次`). A *batch* is a sealed shipment; each bag belongs to exactly one batch.
+A *drawer-count sheet* (装袋清册) is publisher-signed and names the actual
+per-edition counts — **unsigned estimates are never packing fact**.
+
+**Rules enforced:**
+* a batch with no confirmed sheet is explained **only** by image evidence;
+* bags sharing one confirmed sheet must fit **one coherent packing**;
+* a borrowed/reserved bag stays inside its original batch's constraint;
+* if evidence and a confirmed sheet are **utterly incompatible**, the batch is
+  `return_batch`-ed to the publisher and no order depending on it is signed;
+  **other batches still proceed** normally.
+
+**The guarantee.** Before opening any bag the clerk fixes ONE set S of bag
+numbers, `|S| = order`, such that under *every* admissible packing of the
+shipment the selected pieces exactly complete the order. Because batches are
+independent, this holds iff, per batch, the chosen non-borrowed subset has an
+**invariant edition-multiset** across all packings, and those multisets sum to
+the order. When feasible the earliest purchasable group in the arranged
+bag-number sequence is returned as a receipt. When infeasible, the operator
+gets, per group, either one concrete **missing-edition packing** witness, or a
+**stock shortage** (when even the available bag count is insufficient).
+
+**Worked example** (`test_packaging.py`, `run_bagging.py`, real crops;
+甲=c0e0, 乙=c0e1, 丙=c1e0):
+
+| Situation | Result |
+|---|---|
+| p,q both only resolve to 甲/乙, r proven 丙, **sheet present** (甲×1 乙×1 丙×1) | **guarantee** {p,q,r} |
+| same, **sheet not arrived** | `p=q=甲` is an admissible packing → **counterexample**, cannot sign |
+| same, **r lent out** | third volume (丙) unobtainable → **shortage** |
+
+```bash
+python3 bagging.py --run out/bagging_run --scenario bagging_scenario.json
+python3 run_bagging.py            # all five cases in one report
+python3 test_packaging.py         # self-checking assertions
+```
+
 ## Reissue (只改保护范围)
 
 Change **only** the protected scope/values in a spec and re-issue. The layout
@@ -157,10 +208,16 @@ platedoc/
   verifylib.py   analysis engine (attribution / localisation / anti-guess)
   transforms.py  crop / 90° rotate / nearest-neighbour scale / bit merge
   iohelp.py      JSON/dir helpers + protected-colour guard
+  packaging.py   封运装袋: batch packings + subscriber-guarantee planner
+  samples.py     cut real mark / open pieces from issued plates for bags
 issued.py        ← 发行制样 entry point
 verify.py        ← 证据复核 entry point
+bagging.py       ← 封运装袋 entry point (sealed-shipment guarantee)
 framer.py          装帧师 helper (cuts pieces + swap sheet)
 run_scenario.py    full demonstrator
+run_bagging.py     sealed-shipment bagging demonstrator (real crops)
 test_platedoc.py   test suite (24 checks)
+test_packaging.py  packaging/guarantee test suite (real crops included)
+bagging_scenario.json   worked-example scenario
 spec_default.json / spec_reissue.json   publication specs
 ```
